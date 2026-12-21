@@ -60,6 +60,9 @@ const BUTTON_SELECTOR = [
     '#add_to_cart',
     '.o_wsale_product_btn_primary',
     '.js_add_suggested_products',
+    // TMT spec table on leaf category pages (dip_custom_tmt): button and header.
+    '.tmt_products_table_cart_btn',
+    '.tmt_products_table thead th',
     // Product and combo configurator dialogs (optional products, combos).
     'button[name=website_sale_product_configurator_continue_button]',
     'button[name=website_sale_combo_configurator_continue_button]',

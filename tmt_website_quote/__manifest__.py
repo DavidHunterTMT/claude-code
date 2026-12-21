@@ -1,6 +1,6 @@
 {
     'name': 'Website Quote Builder (Inside Sales)',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Sales/Sales',
     'summary': 'Let inside sales add products to a quotation while browsing the website',
     'description': """
