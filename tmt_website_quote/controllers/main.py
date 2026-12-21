@@ -29,6 +29,23 @@ class WebsiteQuoteBuilder(Cart):
         if not request.website._tmt_user_can_quote():
             raise AccessError(_("Only salespeople can build quotations from the website."))
 
+    def _tmt_in_product_uom(self, data):
+        """Express an added product in the product's own unit (e.g. 1 × Pack of 10 → 10 × Each).
+
+        The website sells some products by the pack. A quotation is kept per
+        unit, priced per unit by the customer's pricelist: TMT's cost markup
+        pricing returns a per-unit price, which would otherwise be applied to
+        the whole pack.
+        """
+        product = request.env['product.product'].browse(int(data.get('product_id') or 0)).exists()
+        uom = request.env['uom.uom'].browse(int(data.get('uom_id') or 0)).exists()
+        if not product or not uom or uom == product.uom_id:
+            return data
+        quantity = uom._compute_quantity(
+            float(data.get('quantity') or 1), product.uom_id, raise_if_failure=False
+        )
+        return {**data, 'quantity': quantity, 'uom_id': product.uom_id.id}
+
     def _tmt_get_quote(self, order_id):
         """Return an open quotation of this website's company the user can access."""
         self._tmt_check_salesperson()
@@ -160,6 +177,11 @@ class WebsiteQuoteBuilder(Cart):
         request.update_context(tmt_quote_mode=True)
         quote = request.env['sale.order'].browse(website._tmt_get_active_quote().id)
         request.cart = quote
+        kwargs = self._tmt_in_product_uom(kwargs)
+        if kwargs.get('linked_products'):
+            kwargs['linked_products'] = [
+                self._tmt_in_product_uom(linked) for linked in kwargs['linked_products']
+            ]
         try:
             result = self.add_to_cart(**kwargs)
         finally:

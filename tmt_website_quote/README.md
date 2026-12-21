@@ -44,6 +44,8 @@ After each add, a pop-up confirms which quotation it went to, with an
   product page itself is still the website price for the logged-in user.
 * Variants, custom attribute values, optional products and combos come
   through exactly as the website would put them in a cart.
+* Products the website sells by the pack come over in the product's own
+  unit: 1 × *Pack of 10* is added as 10 × *Each*, priced per each.
 * Adding a product that's already on the quotation increases its quantity,
   the same as a cart.
 * **Stock does not limit quotes.** The product page still shows the stock
