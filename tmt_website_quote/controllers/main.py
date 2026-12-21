@@ -13,10 +13,8 @@ PICKER_LIMIT = 40
 
 def _safe_local_url(url, default='/shop'):
     """Only redirect within the website, and never back to the picker."""
-    if (
-        url and url.startswith('/') and not url.startswith('//')
-        and not url.startswith(PICKER_URL)
-    ):
+    is_local = bool(url) and url.startswith('/') and not url.startswith('//')
+    if is_local and not url.startswith(PICKER_URL):
         return url
     return default
 
@@ -58,12 +56,12 @@ class WebsiteQuoteBuilder(Cart):
 
         quote_domain = website._tmt_quote_domain()
         if search:
-            quote_domain &= (
-                Domain('name', 'ilike', search)
-                | Domain('client_order_ref', 'ilike', search)
-                | Domain('partner_id.commercial_partner_id.name', 'ilike', search)
-                | Domain('partner_id.name', 'ilike', search)
-            )
+            quote_domain &= Domain.OR([
+                Domain('name', 'ilike', search),
+                Domain('client_order_ref', 'ilike', search),
+                Domain('partner_id.commercial_partner_id.name', 'ilike', search),
+                Domain('partner_id.name', 'ilike', search),
+            ])
         else:
             quote_domain &= Domain('user_id', '=', request.env.uid)
         quotes = request.env['sale.order'].search(
@@ -73,13 +71,12 @@ class WebsiteQuoteBuilder(Cart):
         customers = request.env['res.partner']
         if customer_search:
             customers = customers.search(
-                Domain('company_id', 'in', [False, website.company_id.id])
-                & (
-                    Domain('complete_name', 'ilike', customer_search)
-                    | Domain('email', 'ilike', customer_search)
-                    | Domain('ref', 'ilike', customer_search)
-                    | Domain('phone', 'ilike', customer_search)
-                ),
+                Domain('company_id', 'in', [False, website.company_id.id]) & Domain.OR([
+                    Domain('complete_name', 'ilike', customer_search),
+                    Domain('email', 'ilike', customer_search),
+                    Domain('ref', 'ilike', customer_search),
+                    Domain('phone', 'ilike', customer_search),
+                ]),
                 order='is_company desc, complete_name',
                 limit=PICKER_LIMIT,
             )
