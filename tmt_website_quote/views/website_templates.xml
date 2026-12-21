@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Quote mode bar, for salespeople only. With a quotation picked it shows
+         which one is being filled; otherwise a small "Quote mode" button. -->
+    <template id="quote_bar" inherit_id="website.layout" name="Inside Sales Quote Bar">
+        <xpath expr="//main" position="after">
+            <t t-if="website and website._tmt_user_can_quote()">
+                <t t-set="tmt_quote" t-value="website._tmt_get_active_quote()"/>
+                <t t-set="tmt_here" t-value="request.httprequest.full_path.rstrip('?')"/>
+                <div t-if="tmt_quote"
+                     class="o_tmt_quote_bar d-flex flex-wrap align-items-center gap-2 px-3 py-2 rounded-3 bg-dark text-white small">
+                    <span class="fa fa-file-text-o" role="img" aria-label="Quotation" title="Quotation"/>
+                    <span>
+                        Quoting
+                        <a class="text-white fw-bold"
+                           t-att-href="'/odoo/sale.order/%s' % tmt_quote.id"
+                           target="_blank"
+                           title="Open the quotation in Odoo"
+                           t-out="tmt_quote.name"/>
+                        for <strong t-out="tmt_quote.partner_id.display_name"/>
+                    </span>
+                    <form action="/tmt_quote" method="get" class="d-inline m-0">
+                        <input type="hidden" name="redirect" t-att-value="tmt_here"/>
+                        <button type="submit" class="btn btn-sm btn-light">Switch</button>
+                    </form>
+                    <form action="/tmt_quote/exit" method="post" class="d-inline m-0">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="redirect" t-att-value="tmt_here"/>
+                        <button type="submit" class="btn btn-sm btn-outline-light">Exit quote mode</button>
+                    </form>
+                </div>
+                <form t-else="" action="/tmt_quote" method="get" class="o_tmt_quote_launcher m-0">
+                    <input type="hidden" name="redirect" t-att-value="tmt_here"/>
+                    <button type="submit" class="btn btn-sm btn-dark"
+                            title="Add products from the website to a customer's quotation">
+                        <span class="fa fa-file-text-o me-1"/>Quote mode
+                    </button>
+                </form>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Pick the quotation to fill, or start a new one for a customer. -->
+    <template id="quote_picker" name="Inside Sales: Pick a Quotation">
+        <t t-call="website.layout">
+            <div id="wrap" class="o_tmt_quote_picker">
+                <div class="container py-4">
+                    <h1 class="h3 mb-1">Quote mode</h1>
+                    <p class="text-muted">
+                        Pick the quotation you are building. While quote mode is on, "Add to cart"
+                        on the website adds to that quotation, priced for its customer.
+                    </p>
+
+                    <div t-if="active_quote" class="alert alert-info d-flex flex-wrap align-items-center gap-3">
+                        <span>
+                            Currently filling <strong t-out="active_quote.name"/> for
+                            <strong t-out="active_quote.partner_id.display_name"/>.
+                        </span>
+                        <a class="btn btn-sm btn-primary" t-att-href="redirect">Keep shopping</a>
+                    </div>
+
+                    <div class="row g-4">
+                        <!-- Open quotations -->
+                        <div class="col-lg-7">
+                            <h2 class="h5">Open quotations</h2>
+                            <form action="/tmt_quote" method="get" class="d-flex gap-2 mb-3">
+                                <input type="hidden" name="redirect" t-att-value="redirect"/>
+                                <input type="search" name="search" class="form-control"
+                                       t-att-value="search"
+                                       placeholder="Quotation number, customer or customer reference"/>
+                                <button type="submit" class="btn btn-secondary">Search</button>
+                            </form>
+                            <p t-if="not search" class="small text-muted">
+                                Showing your own open quotations. Search to find others.
+                            </p>
+                            <div t-if="not quotes" class="text-muted">No open quotation found.</div>
+                            <table t-else="" class="table table-sm align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Quotation</th>
+                                        <th>Customer</th>
+                                        <th>Salesperson</th>
+                                        <th class="text-end">Total</th>
+                                        <th/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="quotes" t-as="quote"
+                                        t-att-class="'table-info' if quote == active_quote else None">
+                                        <td>
+                                            <a t-att-href="'/odoo/sale.order/%s' % quote.id" target="_blank"
+                                               t-out="quote.name"/>
+                                            <div t-if="quote.client_order_ref" class="small text-muted"
+                                                 t-out="quote.client_order_ref"/>
+                                        </td>
+                                        <td t-out="quote.partner_id.display_name"/>
+                                        <td t-out="quote.user_id.name"/>
+                                        <td class="text-end"
+                                            t-out="quote.amount_untaxed"
+                                            t-options="{'widget': 'monetary', 'display_currency': quote.currency_id}"/>
+                                        <td class="text-end">
+                                            <form action="/tmt_quote/activate" method="post" class="m-0">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <input type="hidden" name="order_id" t-att-value="quote.id"/>
+                                                <input type="hidden" name="redirect" t-att-value="redirect"/>
+                                                <button type="submit" class="btn btn-sm btn-primary"
+                                                        t-att-disabled="quote == active_quote or None">
+                                                    <t t-if="quote == active_quote">Selected</t>
+                                                    <t t-else="">Fill this one</t>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- New quotation -->
+                        <div class="col-lg-5">
+                            <h2 class="h5">New quotation</h2>
+                            <form action="/tmt_quote" method="get" class="d-flex gap-2 mb-3">
+                                <input type="hidden" name="redirect" t-att-value="redirect"/>
+                                <input type="hidden" name="search" t-att-value="search"/>
+                                <input type="search" name="customer_search" class="form-control"
+                                       t-att-value="customer_search"
+                                       placeholder="Customer name, e-mail, phone or reference"/>
+                                <button type="submit" class="btn btn-secondary">Find customer</button>
+                            </form>
+                            <div t-if="customer_search and not customers" class="text-muted">
+                                No customer found.
+                            </div>
+                            <ul t-if="customers" class="list-group">
+                                <li t-foreach="customers" t-as="customer"
+                                    class="list-group-item d-flex align-items-center gap-2">
+                                    <div class="flex-grow-1">
+                                        <div t-out="customer.complete_name"/>
+                                        <div class="small text-muted">
+                                            <t t-out="customer.email or ''"/>
+                                            <t t-if="customer.email and (customer.city or customer.state_id)"> · </t>
+                                            <t t-out="', '.join(filter(None, [customer.city, customer.state_id.code]))"/>
+                                        </div>
+                                    </div>
+                                    <form action="/tmt_quote/new" method="post" class="m-0">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="partner_id" t-att-value="customer.id"/>
+                                        <input type="hidden" name="redirect" t-att-value="redirect"/>
+                                        <button type="submit" class="btn btn-sm btn-primary text-nowrap">
+                                            Start quote
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

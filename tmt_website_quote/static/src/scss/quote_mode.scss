@@ -1,0 +1,34 @@
+// Inside sales quote mode bar, pinned to the bottom of the screen.
+.o_tmt_quote_bar,
+.o_tmt_quote_launcher {
+    position: fixed;
+    bottom: 1rem;
+    z-index: $zindex-fixed;
+}
+
+.o_tmt_quote_bar {
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - 2rem);
+    box-shadow: $box-shadow-lg;
+}
+
+.o_tmt_quote_launcher {
+    left: 1rem;
+    box-shadow: $box-shadow;
+}
+
+body.o_tmt_quote_mode {
+    // Keep the end of the page visible above the bar.
+    #wrapwrap {
+        padding-bottom: 5rem;
+    }
+
+    // "Buy now" / "Go to Checkout" go straight to checkout: not meaningful
+    // for a quotation.
+    .o_we_buy_now,
+    button[name=website_sale_product_configurator_checkout_button],
+    button[name=website_sale_combo_configurator_checkout_button] {
+        display: none !important;
+    }
+}

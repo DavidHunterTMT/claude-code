@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- In quote mode, the pop-up after adding points to the quotation
+         instead of the cart. -->
+    <t t-name="tmt_website_quote.addToCartNotification"
+       t-inherit="website_sale.addToCartNotification"
+       t-inherit-mode="extension">
+        <xpath expr="//a[@href='/shop/cart']" position="attributes">
+            <attribute name="t-if">!tmtQuote</attribute>
+        </xpath>
+        <xpath expr="//a[@href='/shop/cart']" position="after">
+            <div t-else="" class="d-flex flex-column gap-1">
+                <div class="small text-muted">
+                    Added to <strong t-out="tmtQuote.name"/> for <t t-out="tmtQuote.partner_name"/>
+                </div>
+                <a role="button"
+                   class="w-100 btn btn-primary"
+                   t-att-href="tmtQuote.backend_url"
+                   target="_blank">
+                    Open quotation
+                </a>
+            </div>
+        </xpath>
+    </t>
+
+</templates>
