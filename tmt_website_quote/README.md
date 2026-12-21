@@ -9,7 +9,8 @@ pages instead of the backend product list.
 There are two ways in.
 
 **From the quotation:** on the *Order Lines* tab, click **Website** (next to
-*Catalog*). The shop opens in a new tab, already filling that quotation.
+*Catalog*). The shop opens in the same tab, already filling that quotation
+(the quotation number in the quote bar takes you back to it).
 
 **From the website:** while logged in as a salesperson, click **Quote mode**
 (bottom-left of every page). Then either:

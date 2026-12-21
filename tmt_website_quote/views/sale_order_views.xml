@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- "Website" beside "Catalog" on the quotation lines: opens the shop in
-         quote mode for this quotation, in a new tab. -->
+         quote mode for this quotation, in the same tab. -->
     <record id="view_order_form_website_quote" model="ir.ui.view">
         <field name="name">sale.order.form.tmt.website.quote</field>
         <field name="model">sale.order</field>
